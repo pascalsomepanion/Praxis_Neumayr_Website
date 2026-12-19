@@ -47,7 +47,7 @@ class MixComponent {
   phase() { const p = this.sp; return Math.max(0, (p - 0.30) / 0.032); }
   beatAmp(ph) { const f = ph - Math.floor(ph); return Math.exp(-Math.pow((f - 0.30) / 0.03, 2)) + 0.5 * Math.exp(-Math.pow((f - 0.40) / 0.035, 2)); }
   draw() {
-    const cv = this.cv; if (!cv || !this.pts) return; const g = cv.getContext('2d'); g.clearRect(0, 0, 1440, 900);
+    const cv = this.cv; if (!cv || !this.pts) return; const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 2440, 1900); g.setTransform(1, 0, 0, 1, 500, 500);
     const p = this.sp / 0.708, cl = x => Math.min(1, Math.max(0, x)), t = this.time || 0;
     const k = cl(p / 0.30), turb = 26;
     const live = p > 0.30 && p < 0.58 ? 1 : 0, beat = 1 + 0.04 * this.beatAmp(this.phase()) * live;
@@ -100,7 +100,7 @@ class MixComponent {
     const ti = eo(win(0.60, 0.68));
     
     const bt = 0;
-    const ge = eio(win(0.54, 0.62)), ih = mix(640, 240, ge), iw = ih * 716 / 1024, icx = mix(1110, 240, ge), icy = mix(430, 650, ge);
+    const ge = eio(win(0.54, 0.62)), ih = mix(640, 240, ge), iw = ih * 716 / 1024, icx = mix(1110, 240, ge) + 90 * exe, icy = mix(430, 650, ge);
     const img = { x: f(icx - iw / 2), y: f(icy - ih / 2), w: f(iw), h: f(ih), o: f(eo(win(0.25, 0.32)), 3), s: '1' };
     const orb = { ax: f(mix(420, 980, eio(win(0.5, 0.75)))), ay: f(mix(-20, 40, p)), bx: f(mix(-160, 420, eio(win(0.5, 0.8)))), by: f(mix(420, 300, p)) };
     // the four areas, one after another, each with its own drawing driven by the scroll
@@ -144,7 +144,7 @@ function fin(){const hs=cards.map(c=>c.offsetHeight),g=22,tot=hs.reduce((a,b)=>a
 
 function apply(){ if(!FIN)fin();
  // 1 the heart stays where it was in "Leistungen"; a ring and a small euro badge draw around it
- $('[data-euro]').style.transform='translate(80px,490px) scale(1.6)';
+ $('[data-euro]').style.transform='translate(170px,490px) scale(1.6)';
  D('eu0',eo(w(k,.1,.2)));
  const ti=eo(w(k,.07,.16));$('[data-title]').style.opacity=ti;$('[data-title]').style.transform='translateY('+(30*(1-ti))+'px)';
   const e1=1;
@@ -176,7 +176,7 @@ function sample(img,W,H,step,skipWhite,cover){const c=document.createElement('ca
  if(cover){const s=Math.max(W/img.width,H/img.height);g.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/2,img.width*s,img.height*s)}else g.drawImage(img,0,0,W,H);
  const d=g.getImageData(0,0,W,H).data,o=[];for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){const i=(y*W+x)*4;if(skipWhite&&d[i]+d[i+1]+d[i+2]>690)continue;o.push([x,y,d[i],d[i+1],d[i+2]])}return o}
 let R=7;const rnd=()=>{R=(R*16807)%2147483647;return R/2147483647};
-const HEART={x:156,y:530,w:168,h:240},HEART2={x:675,y:170,w:90,h:128},GROUP=[560,150,820,350],FULL=[600,270,740,345];
+const HEART={x:246,y:530,w:168,h:240},HEART2={x:675,y:170,w:90,h:128},GROUP=[560,150,820,350],FULL=[600,270,740,345];
 let A1=[],A2=[];
 (async()=>{const h=await loadImg('/hero-herz-titel.png'),ta=await loadImg('/team/team_a.jpg'),tb=await loadImg('/team/team_b.jpg');
  const hp2=sample(h,HEART2.w,HEART2.h,2,true).map(p=>({x:HEART2.x+p[0],y:HEART2.y+p[1],c:[p[2],p[3],p[4]]}));const hp=sample(h,HEART.w,HEART.h,3,true).map(p=>({x:HEART.x+p[0],y:HEART.y+p[1],c:[p[2],p[3],p[4]]}));
@@ -232,7 +232,7 @@ const cl=x=>Math.min(1,Math.max(0,x)),eo=x=>1-Math.pow(1-x,3),w=(k,a,b)=>cl((k-a
    $$('[data-ql]').forEach((p,i)=>{const e=eo(w(K,.04+i*.06,.1+i*.06));p.style.opacity=e*(1-eio(w(K,.3+i*.025,.38+i*.025)));p.style.transform='translateY('+(22*(1-e)-50*eio(w(K,.3+i*.025,.38+i*.025)))+'px)';p.style.filter='blur('+(6*(1-e)+4*eio(w(K,.3+i*.025,.38+i*.025)))+'px)'});
    const r=$('[data-q4r]');r.style.transform='scaleX('+(eo(w(K,.22,.28))*(1+5*out))+')';r.style.opacity=1-eio(w(K,.38,.44));
    // the heart glides from the middle to its place on the left
-   const h=$('[data-oh]'),g=eio(w(K,.3,.44));Object.assign(h.style,{left:mix(675,156,g)+'px',top:mix(170,530,g)+'px',width:mix(90,168,g)+'px',height:mix(128,240,g)+'px',opacity:1});
+   const h=$('[data-oh]'),g=eio(w(K,.3,.44));Object.assign(h.style,{left:mix(675,246,g)+'px',top:mix(170,530,g)+'px',width:mix(90,168,g)+'px',height:mix(128,240,g)+'px',opacity:1});
    k=cl((K-.38)/.62)}
   if(v==='4'){set($('[data-kh]'),eo(w(k,.02,.1)),24*(1-eo(w(k,.02,.1))))}else{
   set($('[data-kh]'),eo(w(k,.02,.1)),24*(1-eo(w(k,.02,.1))));$('[data-oh]').style.opacity=eo(w(k,0,.06));}

@@ -5,7 +5,7 @@ import { startStory, type StoryHandle } from "./engine";
 import { announceSection, setStoryJumper, type SectionId } from "@/lib/nav";
 
 /** Media-Query, bei der die große Scroll-Bühne läuft. Muss zu `.story-desktop` in globals.css passen. */
-export const DESKTOP_QUERY = "(min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)";
+export const DESKTOP_QUERY = "(min-width: 1024px) and (min-height: 560px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)";
 
 export function StoryDesktop() {
   const root = useRef<HTMLDivElement>(null);
