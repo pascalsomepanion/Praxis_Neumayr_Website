@@ -49,7 +49,7 @@ class MixComponent {
   draw() {
     const cv = this.cv; if (!cv || !this.pts) return; const g = cv.getContext('2d'); g.clearRect(0, 0, 1440, 900);
     const p = this.sp / 0.708, cl = x => Math.min(1, Math.max(0, x)), t = this.time || 0;
-    const k = cl(p / 0.30), turb = 0;
+    const k = cl(p / 0.30), turb = 26;
     const live = p > 0.30 && p < 0.58 ? 1 : 0, beat = 1 + 0.04 * this.beatAmp(this.phase()) * live;
     const go = cl((p - 0.54) / 0.08), ge = go < .5 ? 4 * go * go * go : 1 - Math.pow(-2 * go + 2, 3) / 2;
     const scl = beat * (1 - ge * (1 - 240 / 640)), cx = 1110 + (240 - 1110) * ge, cy = 430 + (650 - 430) * ge;
@@ -59,8 +59,8 @@ class MixComponent {
     for (const q of this.pts) {
       const kk = cl((k - q.d * 0.8) / 0.45), e = 1 - Math.pow(1 - kk, 3), ga = 0.35 + 0.65 * e;
       const drift = 0;
-      let x = q.sx + (q.tx - q.sx) * e + Math.sin(q.ph * 3 + t * 2.2) * turb * (0.4 + (1 - e)) + drift;
-      let y = q.sy + (q.ty - q.sy) * e + Math.cos(q.ph * 2 + t * 2.0) * turb * (0.4 + (1 - e)) + drift * 0.6;
+      let x = q.sx + (q.tx - q.sx) * e + Math.sin(q.ph * 3 + t * 1.1) * turb * (1 - e) * (1 - e) + drift;
+      let y = q.sy + (q.ty - q.sy) * e + Math.cos(q.ph * 2 + t * 0.9) * turb * (1 - e) * (1 - e) + drift * 0.6;
       x = cx + (x - 1110) * scl; y = cy + (y - 430) * scl;
       g.globalAlpha = fade * ga; g.fillStyle = q.c; g.fillRect(x, y, size, size);
     }
@@ -285,7 +285,7 @@ export function startStory(root, onSection) {
   let s = 1, u = 0, target = 0, raf = 0, dead = false, section = "";
   function layout() {
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    s = Math.min(vw / 1440, (vh - HEADER) / 810);
+    s = Math.min(vw / 1320, (vh - HEADER) / 810);
     const x = (vw - 1440 * s) / 2, y = HEADER - 90 * s + Math.max(0, (vh - HEADER - 810 * s) / 2);
     frame.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
     track.style.height = Math.round(ALL * s + vh) + "px";
@@ -302,7 +302,7 @@ export function startStory(root, onSection) {
     const px = Math.min(u, MIX_END), sp = px < H0 ? px / 8700 : Math.min(1, 0.47 + ((px - H0) / CH) * 0.53), ex = cl((u - MIX_END) / E);
     C.sp = sp; C.time = performance.now() / 1000;
     const key = sp.toFixed(5) + "|" + ex.toFixed(4);
-    if (u < TEAM_START + 5) { if (key !== lastKey) { C.state = { sp, ex }; paintMix(); if (C.draw) { C.cv = Lmix.querySelector("canvas") || C.cv; C.draw(); } lastKey = key; } vis(Lmix, true); } else vis(Lmix, false);
+    if (u < TEAM_START + 5) { const live = sp < 0.33; if (key !== lastKey || live) { C.state = { sp, ex }; paintMix(); if (C.draw) { C.cv = Lmix.querySelector("canvas") || C.cv; C.draw(); } lastKey = key; } vis(Lmix, true); } else vis(Lmix, false);
     // Honorar & Kosten
     if (u > MIX_END - 5 && u < TEAM_START + 5) { kos(ex); vis(Lkos, true, 1 - cl((u - KOS_END) / KO)); } else vis(Lkos, false);
     // Team

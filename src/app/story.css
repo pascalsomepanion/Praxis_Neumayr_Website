@@ -2,7 +2,7 @@
 #story{position:relative;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1c1917}
 #story .st-track{position:relative}
 #story .st-stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#fff}
-#story .st-frame{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;background:radial-gradient(circle at 70% 55%,#fbf0e4 0%,#fff 58%)}
+#story .st-frame{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;background:#fff}
 #story .L{position:absolute;inset:0;width:1440px;height:900px}
 #story img{max-width:none}
 @keyframes awArrow{0%{transform:translateY(-3px);opacity:0}30%{transform:translateY(0);opacity:1}70%{transform:translateY(4px);opacity:1}100%{transform:translateY(7px);opacity:0}}

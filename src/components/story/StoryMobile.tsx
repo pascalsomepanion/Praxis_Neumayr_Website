@@ -114,7 +114,6 @@ export function StoryMobile() {
     <div className="story-mobile overflow-x-hidden text-ink">
       {/* ---------------- Startbild ---------------- */}
       <section className="relative flex min-h-[100svh] flex-col items-center justify-center px-6 pb-20 pt-28 text-center">
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(240,196,143,0.35),transparent)]" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero-herz-titel.png" alt="Das gemalte Herz der Ordination" width={716} height={1024} className="m-heart relative w-36 mix-blend-multiply sm:w-48" />
         <div className="relative mt-8">
@@ -173,7 +172,7 @@ export function StoryMobile() {
       </section>
 
       {/* ---------------- Honorar & Kosten ---------------- */}
-      <section id="kosten" className="scroll-mt-20 bg-[radial-gradient(ellipse_at_30%_40%,#fbf0e4,transparent_60%)] px-6 py-16 sm:px-10 md:py-24">
+      <section id="kosten" className="scroll-mt-20 px-6 py-16 sm:px-10 md:py-24">
         <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[320px_1fr] lg:gap-16">
           <InView className="flex flex-col items-start">
             <Eyebrow>Transparenz</Eyebrow>
@@ -284,9 +283,6 @@ export function StoryMobile() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.img} alt={p.full} width={300} height={300} className="aspect-[4/5] w-full max-w-[280px] rounded-2xl object-cover shadow-[0_24px_60px_rgba(120,70,20,.15)]" />
                   <div className="relative">
-                    <span aria-hidden className="pointer-events-none absolute -top-10 right-0 hidden text-[120px] md:block font-extralight leading-none text-transparent [-webkit-text-stroke:1px_rgba(184,99,8,.22)]">
-                      0{i + 1}
-                    </span>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-hover">{p.role}</p>
                     {p.pre && <p className="mt-4 text-xs uppercase tracking-[0.3em] text-ink-muted">{p.pre}</p>}
                     <h3 className="title-glow mt-1.5 text-4xl font-light tracking-[0.02em]">{p.name}</h3>
