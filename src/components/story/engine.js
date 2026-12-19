@@ -140,7 +140,7 @@ function fit(){const z=Math.min(1,innerWidth/1440);document.querySelectorAll('.f
 const D=(n,v)=>{const e=$('[data-d="'+n+'"]');if(e){e.style.strokeDashoffset=1-v;e.style.opacity=v>0.002?1:0}};
 // final, fanned-out places of the three cards
 const STACK=[700,300]; let FIN=null;
-function fin(){const hs=cards.map(c=>c.offsetHeight),g=22,tot=hs.reduce((a,b)=>a+b,0)+2*g;let y=Math.max(100,(900-tot)/2+30);FIN=hs.map(h=>{const p=[680,y];y+=h+g;return p})}
+let FS=1;function fin(){const hs=cards.map(c=>c.offsetHeight),g=22,tot=hs.reduce((a,b)=>a+b,0)+2*g;FS=Math.min(1,760/tot);let y=Math.max(104,(900-tot*FS)/2+20);FIN=hs.map(h=>{const p=[680+(1-FS)*330,y];y+=(h+g)*FS;return p});cards.forEach(c=>c.style.transformOrigin='0 0')}
 
 function apply(){ if(!FIN)fin();
  // 1 the heart stays where it was in "Leistungen"; a ring and a small euro badge draw around it
@@ -154,7 +154,7 @@ function apply(){ if(!FIN)fin();
  cards.forEach((c,j)=>{
   const a=eio(w(k,arr[j],arr[j]+.1)); 
   const x=mix(FIN[j][0]+90,FIN[j][0],a), y=mix(FIN[j][1]+70,FIN[j][1],a);
-  c.style.transform='translate('+x+'px,'+y+'px) rotate('+(2.5*(1-a))+'deg)';
+  c.style.transform='translate('+x+'px,'+y+'px) rotate('+(2.5*(1-a))+'deg) scale('+FS+')';
   c.style.opacity=a; c.style.zIndex=10+j; c.style.filter='none';
   const ic=eo(w(k,arr[j]+.05,arr[j]+.14)); D('i'+j+'a',ic); D('i'+j+'b',eo(w(k,arr[j]+.09,arr[j]+.16)));
   const on=eo(cl((prog-j/3+(j?0.012:-0.004))*40)), bd=$('[data-bd="'+j+'"]'), ap=eo(w(k,.14+j*.02,.2+j*.02));
@@ -286,7 +286,11 @@ export function startStory(root, onSection) {
   function layout() {
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     s = Math.min(vw / 1320, (vh - HEADER) / 810);
-    const x = (vw - 1440 * s) / 2, y = HEADER - 90 * s + Math.max(0, (vh - HEADER - 810 * s) / 2);
+    const hf = Math.max(900, (vh - HEADER) / s + 90), dy = (hf - 900) / 2;
+    const x = (vw - 1440 * s) / 2, y = HEADER - 90 * s;
+    frame.style.height = hf.toFixed(1) + "px";
+    frame.style.setProperty("--dy", dy.toFixed(1) + "px");
+    root.querySelectorAll(".L").forEach((l) => { l.style.top = dy.toFixed(1) + "px"; });
     frame.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
     track.style.height = Math.round(ALL * s + vh) + "px";
   }
