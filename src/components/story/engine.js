@@ -292,7 +292,11 @@ export function startStory(root, onSection) {
     frame.style.setProperty("--dy", dy.toFixed(1) + "px");
     root.querySelectorAll(".L").forEach((l) => { l.style.top = dy.toFixed(1) + "px"; });
     frame.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
-    track.style.height = Math.round(ALL * s + vh) + "px";
+    // der Footer schiebt sich am Ende über die stehende Bühne, statt dass die Bühne wegscrollt
+    const foot = document.querySelector("footer");
+    const fh = foot ? foot.offsetHeight : 0;
+    if (foot) foot.style.marginTop = -fh + "px";
+    track.style.height = Math.round(ALL * s + vh + fh) + "px";
   }
   const vis = (el, on, o) => { el.style.visibility = on ? "visible" : "hidden"; el.style.opacity = on ? (o == null ? 1 : o) : 0; };
   const cl = (x) => Math.min(1, Math.max(0, x));
@@ -327,6 +331,6 @@ export function startStory(root, onSection) {
       window.scrollTo({ top: Math.round(top + t0 * s), behavior: "auto" });
       return true;
     },
-    stop() { dead = true; cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); root.innerHTML = ""; },
+    stop() { dead = true; cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); const foot = document.querySelector("footer"); if (foot) foot.style.marginTop = ""; root.innerHTML = ""; },
   };
 }
