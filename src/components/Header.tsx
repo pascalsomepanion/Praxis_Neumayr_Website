@@ -1,113 +1,147 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { NAV, jumpTo, type SectionId } from "@/lib/nav";
 
-const nav = [
-  { href: "#info", label: "Info" },
-  { href: "#leistungen", label: "Leistungen" },
-  { href: "#honorar", label: "Kosten" },
-  { href: "#team", label: "Über uns" },
-  { href: "#kontakt", label: "Kontakt" },
-];
-
+/* Header wie bei Aste Weissteiner: oben ohne Box, Logo und Menü stehen frei auf der Seite.
+   Beim Scrollen blendet dahinter eine helle Glasfläche ein, die nach unten weich ausläuft. */
 export function Header() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<SectionId>("");
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // aktiver Bereich: kommt von der Bühne (Desktop) oder aus der Lage der Abschnitte (Handy)
+  useEffect(() => {
+    if (!onHome) {
+      setActive("");
+      return;
+    }
+    const onSection = (e: Event) => setActive((e as CustomEvent<SectionId>).detail);
+    window.addEventListener("praxis:section", onSection);
+    return () => window.removeEventListener("praxis:section", onSection);
+  }, [onHome]);
+
+  const go = (id: string) => (e: React.MouseEvent) => {
+    setOpen(false);
+    if (onHome && jumpTo(id)) {
+      e.preventDefault();
+      window.history.replaceState(null, "", `#${id}`);
+    }
+  };
+
+  const linkCls =
+    "relative py-1 text-[13px] lg:text-[14px] font-semibold tracking-[0.2em] text-ink transition-opacity duration-300 hover:opacity-70";
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-          scrolled
-            ? "bg-white/80 backdrop-blur-xl backdrop-saturate-150 shadow-soft"
-            : "bg-transparent"
-        }`}
-      >
-        <div className="flex h-16 w-full items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
+      <header className="fixed inset-x-0 top-0 z-50">
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 top-0 h-[120%] bg-white/60 backdrop-blur-md transition-opacity duration-500 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] ${
+            scrolled || open ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <div className="relative flex w-full items-center justify-between gap-4 px-5 py-4 sm:px-8 md:px-10 md:py-5 xl:px-16">
           <Link
             href="/"
-            className="flex min-w-0 items-center gap-3 transition opacity-90 hover:opacity-100"
-            onClick={() => setMenuOpen(false)}
+            aria-label="Zur Startseite"
+            onClick={(e) => {
+              setOpen(false);
+              if (onHome) {
+                e.preventDefault();
+                window.history.replaceState(null, "", "/");
+                window.scrollTo({ top: 0, behavior: "auto" });
+              }
+            }}
+            className="flex min-w-0 items-center gap-2.5 sm:gap-3.5"
           >
-            <span className="truncate text-[11px] font-medium tracking-wide text-stone-700 text-shadow-soft sm:text-base">
-              <span className="text-accent">I</span>nnere Medizin <span className="text-stone-500 font-light">|</span>{" "}
-              <span className="text-accent">K</span>ardiologie <span className="text-stone-500 font-light">|</span>{" "}
-              <span className="text-accent">S</span>portmedizin
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero-herz-titel.png" alt="" width={26} height={37} className="h-8 w-auto shrink-0 mix-blend-multiply sm:h-9" />
+            <span className="flex min-w-0 flex-col leading-tight text-ink">
+              <span className="whitespace-nowrap text-[10px] font-semibold lowercase tracking-[0.1em] min-[400px]:tracking-[0.16em] sm:text-[13px] sm:tracking-[0.22em] xl:text-[15px] xl:tracking-[0.25em]">
+                innere medizin <span className="text-accent">|</span> kardiologie <span className="text-accent">|</span> sportmedizin
+              </span>
+              <span className="mt-0.5 text-[9px] font-semibold lowercase tracking-[0.3em] opacity-75 sm:text-[11px]">ordination lienz</span>
             </span>
           </Link>
 
-          {/* Desktop-Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Hauptnavigation">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="relative rounded-lg px-4 py-2.5 text-base font-medium text-stone-700 text-shadow-soft transition hover:text-accent"
-              >
-                <span className="relative z-10">{item.label}</span>
-                <span className="absolute inset-0 rounded-lg bg-accent-muted opacity-0 transition opacity hover:opacity-100" aria-hidden />
+          <nav className="ml-auto hidden items-center gap-8 lg:flex xl:gap-12" aria-label="Hauptnavigation">
+            {NAV.map((l) => (
+              <Link key={l.id} href={`/#${l.id}`} onClick={go(l.id)} aria-current={active === l.id ? "true" : undefined} className={linkCls}>
+                {l.label}
+                <span
+                  aria-hidden
+                  className={`absolute -bottom-0.5 left-0 right-[0.2em] h-px origin-left bg-accent transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
+                    active === l.id ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
               </Link>
             ))}
           </nav>
 
-          {/* Burger-Button für mobile Ansicht */}
           <button
             type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-stone-700 transition hover:bg-accent-muted hover:text-accent lg:hidden"
-            aria-expanded={menuOpen}
+            aria-label={open ? "Menü schließen" : "Menü öffnen"}
+            aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
+            className="-m-2 shrink-0 p-2 text-ink lg:hidden"
+            onClick={() => setOpen((o) => !o)}
           >
-            {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden>
+              {open ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
           </button>
         </div>
       </header>
 
-      {/* Mobiles Ausklapp-Menü: kompaktes, verankertes Dropdown statt voller Breite */}
       <AnimatePresence>
-        {menuOpen && (
+        {open && (
           <>
             <motion.div
-              className="fixed inset-0 z-40 bg-ink/5 lg:hidden"
+              className="fixed inset-0 z-40 bg-ink/10 lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              onClick={() => setMenuOpen(false)}
+              onClick={() => setOpen(false)}
               aria-hidden
             />
             <motion.div
               id="mobile-menu"
-              className="fixed right-4 top-[72px] z-50 w-[min(62vw,230px)] rounded-2xl bg-white/85 p-2.5 backdrop-blur-xl backdrop-saturate-150 lg:hidden"
-              style={{
-                transformOrigin: "top right",
-                boxShadow: "0 16px 48px rgba(28,25,23,0.16), 0 4px 12px rgba(28,25,23,0.08)",
-              }}
+              className="fixed right-4 top-[68px] z-50 w-[min(64vw,240px)] rounded-2xl border border-ink/5 bg-white/80 p-2.5 backdrop-blur-md lg:hidden"
+              style={{ transformOrigin: "top right", boxShadow: "0 16px 48px rgba(28,25,23,0.16)" }}
               initial={{ opacity: 0, scale: 0.95, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -8 }}
               transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
             >
               <nav className="flex flex-col gap-0.5" aria-label="Mobile Hauptnavigation">
-                {nav.map((item) => (
+                {NAV.map((l) => (
                   <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="rounded-lg px-3.5 py-3 text-base font-medium text-stone-700 transition hover:bg-accent-muted hover:text-accent"
+                    key={l.id}
+                    href={`/#${l.id}`}
+                    onClick={go(l.id)}
+                    className={`rounded-xl px-3.5 py-3 text-sm font-semibold tracking-[0.2em] text-ink transition-colors hover:bg-accent-muted ${
+                      active === l.id ? "bg-accent-muted text-accent" : ""
+                    }`}
                   >
-                    {item.label}
+                    {l.label}
                   </Link>
                 ))}
               </nav>

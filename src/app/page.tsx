@@ -1,20 +1,13 @@
-import { Hero } from "@/components/Hero";
-import { Leistungen } from "@/components/Leistungen";
-import { HonorarKosten } from "@/components/HonorarKosten";
-import { Team } from "@/components/Team";
-import { KontaktAnfahrt } from "@/components/KontaktAnfahrt";
+import { StoryDesktop } from "@/components/story/StoryDesktop";
+import { StoryMobile } from "@/components/story/StoryMobile";
 
+/* Startseite: am großen Bildschirm die Scroll-Bühne, auf Handy/Tablet (und bei „weniger Bewegung“) die ruhige Fassung.
+   Welche sichtbar ist, entscheidet CSS (globals.css), damit beim Laden nichts springt. */
 export default function Home() {
   return (
     <>
-      <Hero />
-      {/* Rest der Seite: Herz immer im Hintergrund, aber stark abgeschwächt */}
-      <div className="relative z-10 min-h-full bg-white/92">
-        <Leistungen />
-        <HonorarKosten />
-        <Team />
-        <KontaktAnfahrt />
-      </div>
+      <StoryDesktop />
+      <StoryMobile />
     </>
   );
 }

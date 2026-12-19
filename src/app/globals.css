@@ -2,67 +2,169 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: url(/fonts/cormorant-garamond-latin-300-italic.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2");
+}
+
 html {
   scroll-behavior: smooth;
-  /* Abstand beim Anspringen von Ankern = Header-Höhe (4rem), damit Abschnitt direkt unter dem Header endet */
-  scroll-padding-top: 4rem;
+  -webkit-text-size-adjust: 100%;
 }
-
 body {
-  @apply min-h-screen antialiased font-sans text-ink bg-surface-elevated;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  /* Beim Klick auf „Info“ so weit scrollen, dass der Hero inkl. Scroll-Hinweis aus dem Viewport ist */
-  .scroll-mt-past-hero {
-    scroll-margin-top: -4rem;
-  }
-}
-
-.animate-stagger > * {
-  opacity: 0;
-  animation: fadeInUp 0.6s ease-out forwards;
-}
-.animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
-.animate-stagger > *:nth-child(2) { animation-delay: 0.1s; }
-.animate-stagger > *:nth-child(3) { animation-delay: 0.15s; }
-.animate-stagger > *:nth-child(4) { animation-delay: 0.2s; }
-.animate-stagger > *:nth-child(5) { animation-delay: 0.25s; }
-.animate-stagger > *:nth-child(6) { animation-delay: 0.3s; }
-.animate-stagger > *:nth-child(7) { animation-delay: 0.35s; }
-.animate-stagger > *:nth-child(8) { animation-delay: 0.4s; }
-.animate-stagger > *:nth-child(9) { animation-delay: 0.45s; }
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  overflow-x: hidden;
 }
 
 a:focus-visible,
 button:focus-visible {
-  @apply outline-none ring-2 ring-accent ring-offset-2;
+  @apply rounded outline-none ring-2 ring-accent ring-offset-2;
 }
 
-/* Elegante Schatten: nicht rein Schwarz/Grau, weicher Tiefeneffekt (Header + Titelbild) */
-.text-shadow-soft {
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 2px 8px rgba(0, 0, 0, 0.06),
-    0 4px 16px rgba(28, 25, 23, 0.08);
+/* Welche Fassung der Startseite sichtbar ist – muss zu DESKTOP_QUERY in StoryDesktop.tsx passen */
+.story-desktop {
+  display: none;
 }
-/* Schwarzer Titel mit elegantem Schatten (deutlich sichtbar, weich) */
-.text-shadow-title {
-  text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.1),
-    0 4px 12px rgba(0, 0, 0, 0.12),
-    0 8px 24px rgba(28, 25, 23, 0.16);
+@media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .story-desktop {
+    display: block;
+  }
+  .story-mobile {
+    display: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
-.text-shadow-soft-white {
-  text-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.12),
-    0 2px 10px rgba(0, 0, 0, 0.1),
-    0 4px 20px rgba(0, 0, 0, 0.08);
+
+/* Titel mit weichem, gläsernem Schimmer (wie bei Aste Weissteiner) */
+.title-glow {
+  text-shadow: 0 1px 2px rgba(28, 25, 23, 0.12), 0 0 14px rgba(28, 25, 23, 0.08), 0 0 42px rgba(184, 99, 8, 0.14);
+}
+
+.card-glass {
+  @apply rounded-2xl border border-ink/[0.08] bg-white/70 p-6 backdrop-blur-md sm:p-8;
+  box-shadow: 0 20px 60px rgba(120, 70, 20, 0.08);
+}
+
+/* ruhige Einblendungen der mobilen Fassung */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+.reveal .reveal-item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.is-in .reveal-item {
+  opacity: 1;
+  transform: none;
+}
+.mart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.mart .md {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.reveal.is-in .mart .md {
+  stroke-dashoffset: 0;
+}
+.m-ring-prog {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2s ease 0.3s;
+}
+.reveal.is-in .m-ring-prog {
+  stroke-dashoffset: 0;
+}
+.m-sun-open {
+  stroke-dasharray: 0 1;
+  stroke-dashoffset: -0.1875;
+  transition: stroke-dasharray 1.8s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+}
+.reveal.is-in .m-sun-open {
+  stroke-dasharray: 0.75 1;
+}
+.m-heart {
+  animation: mHeart 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mHeart {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.m-ecg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mEcg 3s cubic-bezier(0.5, 0, 0.3, 1) 0.6s forwards;
+}
+@keyframes mEcg {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes awArrow {
+  0% { transform: translateY(-3px); opacity: 0; }
+  30% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(4px); opacity: 1; }
+  100% { transform: translateY(7px); opacity: 0; }
+}
+.aw-arrow {
+  animation: awArrow 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .mart .md,
+  .m-ring-prog {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .m-sun-open {
+    stroke-dasharray: 0.75 1;
+    transition: none;
+  }
+  .m-heart,
+  .m-ecg path,
+  .aw-arrow {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }

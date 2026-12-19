@@ -19,8 +19,9 @@ const config: Config = {
         "ink-muted": "#57534e",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        display: ["var(--font-cormorant)", "Georgia", "serif"],
+        sans: ["\"Helvetica Neue\"", "Helvetica", "Arial", "sans-serif"],
+        display: ["\"Helvetica Neue\"", "Helvetica", "Arial", "sans-serif"],
+        quote: ["\"Cormorant Garamond\"", "Georgia", "serif"],
       },
       fontSize: {
         "display-xl": ["clamp(2.5rem, 5vw, 4rem)", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
