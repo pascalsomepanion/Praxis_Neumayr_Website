@@ -89,14 +89,14 @@ class MixComponent {
       return y; };
     const X0 = 140, X1 = 1300, perBeat = 150;
     let d = '';
-    for (let x = X0; x <= X1; x += 1) { const ph = phNow - (X1 - x) / perBeat; d += (x === X0 ? 'M' : 'L') + x + ' ' + (830 + (ph > 0 ? ecgY(ph) : 0)).toFixed(2) + ' '; }
+    if (p > 0.27 && p < 0.6) for (let x = X0; x <= X1; x += 1) { const ph = phNow - (X1 - x) / perBeat; d += (x === X0 ? 'M' : 'L') + x + ' ' + (830 + (ph > 0 ? ecgY(ph) : 0)).toFixed(2) + ' '; }
     const drawIn = eo(win(0.28, 0.38)), reveal = X1 - (X1 - X0) * drawIn;
     const fr = phNow - Math.floor(phNow), near = phNow > 0 ? Math.exp(-Math.pow((fr - 0.23) / 0.05, 2)) : 0;
     const ecg = { d: d, o: f(Math.min(1, drawIn * 3) * (1 - win(0.54, 0.59)), 3), hx: X1, hy: f(830 + (phNow > 0 ? ecgY(phNow) : 0)), ring: f(5 + 12 * near), ringO: f(0.45 * near, 3), x1: f(reveal), x2: f(Math.min(X1, reveal + 420)) };
     this._beat = phNow > 0 ? Math.exp(-Math.pow((fr - 0.24) / 0.035, 2)) + 0.55 * Math.exp(-Math.pow((fr - 0.36) / 0.04, 2)) : 0;
     // then the horizontal chapter from variant D
     const hi = eo(win(0.58, 0.66));
-    const hout = exe, hd = { o: f(hi * (1 - hout), 3), y: f(30 * (1 - hi) - 50 * hout), prog: f(win(0.66, 0.97), 4) };
+    const hout = exe, hd = { o: f(hi * (1 - hout), 3), y: f(30 * (1 - hi) - 50 * hout), prog: f(cl((raw - 0.47) / 0.5), 4) };
     const ti = eo(win(0.60, 0.68));
     
     const bt = 0;
@@ -203,12 +203,14 @@ function apply(){const g=$('[data-cv]').getContext('2d');g.clearRect(0,0,1440,90
  let r=GROUP.map((v,i)=>mix(v,PT[i],into*(1-full)));r=r.map((v,i)=>mix(v,FULL[i],full));
  const scP=PT[3]/640,sc=mix(mix(GROUP[2]/1500,scP,into),FULL[3]/640*1.02,full),tx=mix(mix(0,PT[2]/2-cx*scP,into),(FULL[2]-1500*FULL[3]/640*1.02)/2,full);
  Object.assign(lens.style,{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px',opacity:w(k,.09,.11)*(1-cl((b2-.05)/.3)),borderRadius:'18px'});
- li.style.transform='translate('+tx+'px,0) scale('+sc+')';li.style.opacity=1-eo(w(k,.53,.57));
+ // das Foto füllt den Rahmen immer ganz aus
+ const px=Math.min(0,Math.max(r[2]-1500*sc,tx));
+ li.style.transform='translate('+px+'px,0) scale('+sc+')';li.style.opacity=1-eo(w(k,.53,.57));
  // final photo: slow ken burns while the goal is read
  const kb=w(k,.53,.72),bs=FULL[3]/700*(1.04+.05*kb);lb.style.opacity=eo(w(k,.53,.57));lb.style.transform='translate('+((FULL[2]-1500*bs)/2-14*kb)+'px,'+((FULL[3]-700*bs)/2)+'px) scale('+bs+')';
  
  set($('[data-gk]'),eo(w(k,.57,.6))*(1-eo(w(k,.66,.69))),16*(1-eo(w(k,.57,.6))));$('[data-gw]').style.opacity=1-eo(w(k,.66,.69));
- $$('[data-gl]').forEach((el,i)=>{const v=eo(w(k,.59+i*.025,.615+i*.025));set(el,v,0,-20*(1-v))});
+ $$('[data-gl]').forEach((el,i)=>{const v=eo(w(k,.58+i*.022,.602+i*.022));set(el,v,0,-20*(1-v))});
  $$('[data-pt]').forEach((p,j)=>{const a=SEG[j],v=eo(w(k,a+.025,a+.06))*(1-eo(w(k,a+.105,a+.12)));set(p,v,0,40*(1-eo(w(k,a+.025,a+.06))))});
  const d=$('[data-dots]');d.style.opacity=eo(w(k,.18,.21))*(1-eo(w(k,.5,.52)));$$('[data-dot]').forEach((x,j)=>x.style.borderColor=foc===j&&k>.15?'#b86308':'transparent');
 
@@ -249,24 +251,77 @@ const cl=x=>Math.min(1,Math.max(0,x)),eo=x=>1-Math.pow(1-x,3),w=(k,a,b)=>cl((k-a
 return function(K){run(ROOT,K)}}
 
 function look(v, p) { return p.split(".").reduce((o, k) => (o == null ? o : o[k]), v); }
-function fill(t, v) { return t.replace(/\{\{\s*([\w.$]+)\s*\}\}/g, (m, k) => { const r = look(v, k); return r == null || typeof r === "function" ? "" : String(r).replace(/"/g, "&quot;"); }); }
-function expand(v) { return MIX_TPL.replace(/<sc-for list="\{\{\s*(\w+)\s*\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g, (m, l, as, inner) => (v[l] || []).map((it) => fill(inner, Object.assign({}, v, { [as]: it }))).join("")); }
-function patch(a, b) {
-  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b.cloneNode(true)); return; }
-  if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
-  if (a.nodeType !== 1) return;
-  for (const at of Array.from(b.attributes)) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
-  for (const at of Array.from(a.attributes)) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
-  const ac = a.childNodes, bc = b.childNodes;
-  if (ac.length !== bc.length) { a.innerHTML = b.innerHTML; return; }
-  for (let i = 0; i < bc.length; i++) patch(ac[i], bc[i]);
+const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
+const text = (x) => (x == null || typeof x === "function" ? "" : String(x));
+function fill(t, v) { return t.replace(HOLE, (m, k) => text(look(v, k)).replace(/"/g, "&quot;")); }
+// Schleifen einmal ausschreiben: {{ it.c }} wird zu {{ liste.0.c }}
+function unroll(v) { return MIX_TPL.replace(/<sc-for list="\{\{\s*(\w+)\s*\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g, (m, l, as, inner) => (v[l] || []).map((_, i) => inner.replace(HOLE, (h, k) => (k.split(".")[0] === as ? "{{ " + l + "." + i + k.slice(as.length) + " }}" : h))).join("")); }
+// Markup einmal aufbauen und merken, welche Attribute sich ändern. Danach werden nur noch diese gesetzt.
+function bindTemplate(box, v) {
+  const tpl = unroll(v), raw = document.createElement("template"), jobs = [];
+  raw.innerHTML = tpl; box.innerHTML = fill(tpl, v);
+  const add = (src, set) => { const parts = src.split(HOLE); jobs.push({ parts, set, old: null }); };
+  (function walk(a, b) {
+    if (a.nodeType === 3 && a.nodeValue.includes("{{")) add(a.nodeValue, (x) => { b.nodeValue = x; });
+    if (a.nodeType === 1) for (const at of Array.from(a.attributes)) if (at.value.includes("{{")) add(at.value, (x) => b.setAttribute(at.name, x));
+    for (let i = 0; i < a.childNodes.length; i++) walk(a.childNodes[i], b.childNodes[i]);
+  })(raw.content, box);
+  return (vals) => {
+    for (const j of jobs) {
+      let out = j.parts[0];
+      for (let i = 1; i < j.parts.length; i += 2) out += text(look(vals, j.parts[i])) + j.parts[i + 1];
+      if (out !== j.old) { j.old = out; j.set(out); }
+    }
+  };
 }
 
-// Länge der Abschnitte in Bühnen-Pixeln (bei Maßstab 1)
-const H0 = 4089, CH = 6915, E = 4600, KO = 500, TE = 8060, KL = 6500;
+// ---------------------------------------------------------------------------
+// TEMPO: Hier wird eingestellt, wie viel Scrollweg jede Szene bekommt.
+// Jede Zeile: [Fortschritt der Animation, Scrollweg in Bühnen-Pixeln]. 100 ≈ 1 Raste am Mausrad.
+// Mehr Scrollweg zwischen zwei Zeilen = die Stelle läuft langsamer bzw. bleibt länger stehen.
+// ---------------------------------------------------------------------------
+const last = (a) => a[a.length - 1][1];
+const steps = (rows) => { let u = 0; return rows.map(([k, len]) => [k, (u += len)]); };
+const HERO = steps([[0, 0], [0.2124, 1850], [0.2974, 740], [0.3823, 740], [0.47, 1000]]); // Herz entsteht, Schriftzug, Puls, Herz wandert
+const TEAM = steps([
+  [0, 0], [0.11, 1100], [0.14, 900], [0.15, 130],          // Foto entsteht, Einleitung lesen, ausblenden
+  [0.19, 620], [0.21, 220], [0.255, 1250], [0.27, 170],    // Kamera zu Günther, Text lesen, ausblenden
+  [0.31, 560], [0.33, 200], [0.375, 1050], [0.39, 170],    // Sabine
+  [0.43, 560], [0.45, 200], [0.495, 1050], [0.51, 170],    // Peter
+  [0.56, 620], [0.646, 950], [0.66, 1000], [0.76, 1060],   // Gruppenfoto, Ziele, Ziele lesen, zurück zum Herz
+]);
+const KONTAKT = steps([[0, 0], [0.28, 1500], [0.3, 450], [0.44, 850], [0.79, 1500], [1, 900]]); // Zitat, Zitat lesen, Herz wandert, Kontakt
+const E = 4600, KO = 500;
+// je Bereich: Zeichnung entsteht (×1,4 des bisherigen Wegs), Texte lesen (×2,2)
+const LEIST = steps([[0.47, 0], ...[0.47, 0.605, 0.74, 0.875].flatMap((a) => [[a + 0.0925, 1690], [a + 0.135, 1220]])]).map(([k, u]) => [Math.min(1, k), u]);
+const CH = last(LEIST); // vier Leistungen, Honorar & Kosten, Überblendung zum Team
+
+// weiche Kurve durch die Stützpunkte (monoton, ohne Tempo-Sprünge)
+function curve(pts, from, to) {
+  const X = pts.map((p) => p[from]), Y = pts.map((p) => p[to]), n = X.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i]));
+  for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]));
+  return (x) => {
+    if (x <= X[0]) return Y[0];
+    if (x >= X[n - 1]) return Y[n - 1];
+    let i = 0;
+    while (x > X[i + 1]) i++;
+    const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * Y[i + 1] + (t3 - t2) * h * m[i + 1];
+  };
+}
+const H0 = last(HERO), TE = last(TEAM), KL = last(KONTAKT);
+const leistAt = curve(LEIST, 1, 0), heroAt = curve(HERO, 1, 0), teamAt = curve(TEAM, 1, 0), kontaktAt = curve(KONTAKT, 1, 0);
+const uOf = (pts, k) => { const at = curve(pts, 1, 0); let a = 0, b = last(pts); for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (at(c) < k) a = c; else b = c; } return a; };
 const MIX_END = H0 + CH, KOS_END = MIX_END + E, TEAM_START = KOS_END + KO, TEAM_END = TEAM_START + TE, ALL = TEAM_END + KL;
+const KONTAKT_FROM = TEAM_END + uOf(KONTAKT, 0.38);
 const HEADER = 76;
-export const STORY_TARGETS = { leistungen: H0 + 900, kosten: MIX_END + 0.88 * E, team: TEAM_START + (0.12 / 0.76) * TE, kontakt: TEAM_END + 0.93 * KL };
+export const STORY_TARGETS = { leistungen: H0 + 900, kosten: MIX_END + 0.88 * E, team: TEAM_START + uOf(TEAM, 0.125), kontakt: TEAM_END + uOf(KONTAKT, 0.93) };
+
+// Wie weich die Bühne dem Scrollen folgt – in Sekunden, damit es auf 60- und 120-Hz-Bildschirmen gleich ist
+const FOLLOW = 0.13;
+// sanfte Bremse: erst bei sehr schnellem Wischen aktiv (Bühnen-Pixel pro Sekunde)
+const BRAKE = 2200, BRAKE_CATCHUP = 2.5;
 
 export function startStory(root, onSection) {
   root.innerHTML = STORY_HTML;
@@ -274,15 +329,14 @@ export function startStory(root, onSection) {
   const lay = (n) => root.querySelector('[data-layer="' + n + '"]');
   const Lmix = lay("mix"), Lkos = lay("kos"), Lteam = lay("team"), Lk4 = lay("k4");
   const C = new MixComponent(); C.state = { sp: 0, ex: 0 }; C.sp = 0; C.time = 0; C.build();
-  let first = true, lastKey = "";
+  let update = null, lastKey = "";
   function paintMix() {
-    const v = C.renderVals(); const html = fill(expand(v), v);
-    if (first) { Lmix.innerHTML = html; first = false; }
-    else { const t = document.createElement("div"); t.innerHTML = html; if (Lmix.firstElementChild && t.firstElementChild) { const a = Lmix.childNodes, b = t.childNodes; if (a.length !== b.length) Lmix.innerHTML = html; else for (let i = 0; i < b.length; i++) patch(a[i], b[i]); } }
-    Lmix.querySelectorAll("[data-ref]").forEach((el) => { const f = v[el.getAttribute("data-ref")]; if (typeof f === "function") f(el); });
+    const v = C.renderVals();
+    if (!update) { update = bindTemplate(Lmix, v); C.cv = Lmix.querySelector("canvas"); }
+    update(v);
   }
   const kos = makeKosten(Lkos), team = makeTeam(Lteam), kon = makeKontakt(Lk4);
-  let s = 1, u = 0, target = 0, raf = 0, dead = false, section = "";
+  let s = 1, u = 0, target = 0, seen = null, then = 0, raf = 0, dead = false, section = "";
   function layout() {
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     s = Math.min(vw / 1320, (vh - HEADER) / 810);
@@ -300,24 +354,31 @@ export function startStory(root, onSection) {
   }
   const vis = (el, on, o) => { el.style.visibility = on ? "visible" : "hidden"; el.style.opacity = on ? (o == null ? 1 : o) : 0; };
   const cl = (x) => Math.min(1, Math.max(0, x));
-  function frameTick() {
+  function frameTick(now) {
     if (dead) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - (then || now - 16)) / 1000)); then = now;
     const r = track.getBoundingClientRect();
     target = Math.min(ALL, Math.max(0, -r.top / s));
-    if (Math.abs(target - u) > 4000) u = target; else u += (target - u) * 0.12;
+    // Sprung (Menü, Laden, Scrollbalken): sofort dort sein. Sonst weich folgen, bei wildem Wischen gebremst.
+    if (seen === null || Math.abs(target - seen) > 4000) u = target;
+    else {
+      const gap = target - u, want = Math.abs(gap) * (1 - Math.exp(-dt / FOLLOW)), max = (BRAKE + BRAKE_CATCHUP * Math.abs(gap)) * dt;
+      u += Math.sign(gap) * Math.min(want, max);
+    }
+    seen = target;
     if (Math.abs(target - u) < 0.05) u = target;
     // Startbild und Leistungen
-    const px = Math.min(u, MIX_END), sp = px < H0 ? px / 8700 : Math.min(1, 0.47 + ((px - H0) / CH) * 0.53), ex = cl((u - MIX_END) / E);
+    const px = Math.min(u, MIX_END), sp = px < H0 ? heroAt(px) : Math.min(1, leistAt(px - H0)), ex = cl((u - MIX_END) / E);
     C.sp = sp; C.time = performance.now() / 1000;
     const key = sp.toFixed(5) + "|" + ex.toFixed(4);
-    if (u < TEAM_START + 5) { const live = sp < 0.33; if (key !== lastKey || live) { C.state = { sp, ex }; paintMix(); if (C.draw) { C.cv = Lmix.querySelector("canvas") || C.cv; C.draw(); } lastKey = key; } vis(Lmix, true); } else vis(Lmix, false);
+    if (u < TEAM_START + 5) { const moved = key !== lastKey, live = sp < 0.24; if (moved) { C.state = { sp, ex }; paintMix(); } if (moved || live) { C.draw(); lastKey = key; } vis(Lmix, true); } else vis(Lmix, false);
     // Honorar & Kosten
     if (u > MIX_END - 5 && u < TEAM_START + 5) { kos(ex); vis(Lkos, true, 1 - cl((u - KOS_END) / KO)); } else vis(Lkos, false);
     // Team
-    if (u >= TEAM_START && u < TEAM_END + 5) { team(0.76 * cl((u - TEAM_START) / TE)); vis(Lteam, true); } else vis(Lteam, false);
+    if (u >= TEAM_START && u < TEAM_END + 5) { team(teamAt(u - TEAM_START)); vis(Lteam, true); } else vis(Lteam, false);
     // Zitat und Kontakt
-    if (u >= TEAM_END) { kon(cl((u - TEAM_END) / KL)); vis(Lk4, true); } else vis(Lk4, false);
-    const sec = u < H0 - 600 ? "" : u < MIX_END + 300 ? "leistungen" : u < TEAM_START ? "kosten" : u < TEAM_END + 0.38 * KL ? "team" : "kontakt";
+    if (u >= TEAM_END) { kon(kontaktAt(u - TEAM_END)); vis(Lk4, true); } else vis(Lk4, false);
+    const sec = u < H0 - 600 ? "" : u < MIX_END + 300 ? "leistungen" : u < TEAM_START ? "kosten" : u < KONTAKT_FROM ? "team" : "kontakt";
     if (sec !== section) { section = sec; if (onSection) onSection(sec); }
     raf = requestAnimationFrame(frameTick);
   }
